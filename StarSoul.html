@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarSoul — Identidade Cósmica das Estrelas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #fbbf24;
+    --gold-dim: #92400e;
+    --gold-bright: #fde68a;
+    --space-deep: #020617;
+    --space-mid: #0a0f2e;
+    --space-panel: rgba(255,255,255,0.03);
+    --space-border: rgba(255,255,255,0.08);
+    --text-bright: #ffffff;
+    --text-muted: rgba(255,255,255,0.5);
+    --text-dim: rgba(255,255,255,0.3);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--space-deep) 0%, var(--space-mid) 40%, #060b1f 70%, #0d0519 100%);
+    font-family: var(--serif);
+    color: var(--text-bright);
+    overflow-x: hidden;
+  }
+
+  /* ── Starfield Canvas ─────────────────────────── */
+  #starfield {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Layout ───────────────────────────────────── */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 880px; margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  /* ── Header ───────────────────────────────────── */
+  .header {
+    text-align: center; margin-bottom: 48px;
+    animation: float 4s ease-in-out infinite;
+  }
+  .header-star { font-size: 48px; margin-bottom: 8px; }
+  .header h1 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 7vw, 60px);
+    font-weight: 700; letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #fde68a 0%, #fbbf24 30%, #f9a8d4 65%, #a78bfa 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+  }
+  .header p {
+    color: var(--text-muted); font-family: var(--sans);
+    font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ── Grid ──────────────────────────────────────── */
+  .main-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 24px; align-items: start;
+  }
+  @media (max-width: 720px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Panels ────────────────────────────────────── */
+  .panel {
+    background: var(--space-panel);
+    border: 1px solid var(--space-border);
+    border-radius: 20px; padding: 28px;
+    backdrop-filter: blur(4px);
+  }
+  .panel-title {
+    font-size: 12px; letter-spacing: 0.22em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 22px;
+    font-family: var(--serif); font-weight: 600;
+  }
+
+  /* ── Form Fields ───────────────────────────────── */
+  .field-label {
+    display: block; font-family: var(--sans);
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.12em; margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .text-input {
+    width: 100%; padding: 10px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; color: #fff;
+    font-family: var(--sans); font-size: 14px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: rgba(251,191,36,0.5); }
+  .text-input::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* ── Spectral Buttons ──────────────────────────── */
+  .spectral-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 6px; margin-bottom: 4px;
+  }
+  .spec-btn {
+    padding: 8px 2px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent; color: rgba(255,255,255,0.4);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: var(--sans); transition: all 0.2s;
+  }
+  .spec-btn.active {
+    border-color: var(--active-color);
+    background: color-mix(in srgb, var(--active-color) 14%, transparent);
+    color: var(--active-color);
+  }
+  .spec-hint {
+    font-size: 11px; color: var(--text-dim);
+    font-family: var(--sans); margin-top: 6px;
+  }
+
+  /* ── Sliders ───────────────────────────────────── */
+  .slider-group { margin-bottom: 20px; }
+  .slider-header {
+    display: flex; justify-content: space-between;
+    font-family: var(--sans); font-size: 11px;
+    letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  .slider-header .lbl { color: rgba(255,255,255,0.55); text-transform: uppercase; }
+  .slider-header .val { color: var(--gold); font-family: monospace; font-size: 12px; }
+
+  input[type=range].cosmic {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 4px;
+    background: rgba(255,255,255,0.15);
+    outline: none; border: none;
+  }
+  input[type=range].cosmic::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(251,191,36,0.5);
+  }
+  input[type=range].cosmic::-moz-range-thumb {
+    width: 16px; height: 16px; border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    cursor: pointer;
+  }
+
+  /* ── Analyze Button ────────────────────────────── */
+  .analyze-btn {
+    display: block; margin: 28px auto 0;
+    padding: 14px 44px; border-radius: 50px;
+    background: linear-gradient(135deg, #b45309, #92400e);
+    border: 1px solid rgba(251,191,36,0.3);
+    color: var(--gold-bright); font-family: var(--serif);
+    font-size: 15px; letter-spacing: 0.1em;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(251,191,36,0.2);
+  }
+  .analyze-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    box-shadow: 0 6px 30px rgba(251,191,36,0.35);
+    transform: translateY(-2px);
+  }
+  .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Identity Panel ────────────────────────────── */
+  .identity-panel { min-height: 420px; }
+
+  .placeholder {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 360px; gap: 16px;
+  }
+  .placeholder-orb {
+    width: 64px; height: 64px; border-radius: 50%;
+    animation: starPulse 3s ease-in-out infinite;
+  }
+  .placeholder p {
+    color: var(--text-dim); font-family: var(--sans);
+    font-size: 13px; text-align: center; line-height: 1.7;
+  }
+
+  /* ── Neural Loader ─────────────────────────────── */
+  .loader-wrap {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 360px; gap: 12px;
+  }
+  .loader-wrap.visible { display: flex; }
+  #neuralCanvas { border-radius: 12px; background: rgba(0,0,0,0.3); }
+  .loader-text {
+    color: var(--gold); font-family: var(--sans);
+    font-size: 12px; letter-spacing: 0.15em;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  /* ── Result ────────────────────────────────────── */
+  .result-wrap {
+    display: none; opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .result-wrap.visible { display: block; }
+  .result-wrap.show { opacity: 1; transform: translateY(0); }
+
+  .result-orb {
+    width: 80px; height: 80px; border-radius: 50%;
+    margin: 0 auto 12px;
+    animation: starPulse 3s ease-in-out infinite;
+  }
+  .result-name {
+    text-align: center; font-family: var(--serif);
+    font-size: 22px; font-weight: 700;
+    letter-spacing: 0.05em; margin-bottom: 4px;
+  }
+  .result-class {
+    text-align: center; font-family: var(--sans);
+    font-size: 12px; letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .result-body {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 20px 24px;
+    line-height: 1.85; color: rgba(255,255,255,0.85);
+    font-size: 14px; white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+
+  .error-msg {
+    display: none; color: #f87171;
+    font-family: var(--sans); font-size: 13px;
+    text-align: center; margin-top: 40px;
+  }
+  .error-msg.visible { display: block; }
+
+  /* ── Footer ────────────────────────────────────── */
+  .footer {
+    text-align: center; margin-top: 36px;
+    color: rgba(255,255,255,0.18); font-family: var(--sans);
+    font-size: 10px; letter-spacing: 0.2em;
+  }
+
+  /* ── Animations ────────────────────────────────── */
+  @keyframes starPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes pulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes shimmer { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-star">✦</div>
+    <h1>StarSoul</h1>
+    <p>Rede Neural · Identidade Cósmica das Estrelas</p>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- Left Panel: Parameters -->
+    <div class="panel">
+      <div class="panel-title">◈ Parâmetros Estelares</div>
+
+      <!-- Name -->
+      <div style="margin-bottom:20px">
+        <label class="field-label">Designação</label>
+        <input type="text" class="text-input" id="starName" value="Estrela Desconhecida" placeholder="Nome da estrela...">
+      </div>
+
+      <!-- Spectral Class -->
+      <div style="margin-bottom:20px">
+        <label class="field-label">Classe Espectral</label>
+        <div class="spectral-grid" id="spectralGrid"></div>
+        <div class="spec-hint" id="specHint">Classe G — Amarelo (tipo Sol)</div>
+      </div>
+
+      <!-- Sliders -->
+      <div id="sliderContainer"></div>
+
+      <!-- Button -->
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyzestar()">
+        ✦ Revelar Identidade
+      </button>
+    </div>
+
+    <!-- Right Panel: Identity -->
+    <div class="panel identity-panel">
+      <div class="panel-title">◈ Identidade Cósmica</div>
+
+      <!-- Placeholder -->
+      <div class="placeholder" id="placeholder">
+        <div class="placeholder-orb" id="placeholderOrb"></div>
+        <p>Configure os parâmetros<br>e revele a alma desta estrela</p>
+      </div>
+
+      <!-- Loader -->
+      <div class="loader-wrap" id="loader">
+        <canvas id="neuralCanvas" width="320" height="180"></canvas>
+        <div class="loader-text">ANALISANDO PADRÕES ESTELARES…</div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-wrap" id="resultWrap">
+        <div class="result-orb" id="resultOrb"></div>
+        <div class="result-name" id="resultName"></div>
+        <div class="result-class" id="resultClass"></div>
+        <div class="result-body" id="resultBody"></div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">STARSOUL · REDE NEURAL CÓSMICA · IDENTIDADE ESTELAR</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════
+
+const STAR_TYPES = ["O","B","A","F","G","K","M"];
+
+const STAR_LABELS = {
+  O: "Classe O — Azul Quente",
+  B: "Classe B — Azul-Branco",
+  A: "Classe A — Branco",
+  F: "Classe F — Amarelo-Branco",
+  G: "Classe G — Amarelo (tipo Sol)",
+  K: "Classe K — Laranja",
+  M: "Classe M — Vermelho Anão",
+};
+
+const STAR_COLORS = {
+  O:"#9bb0ff", B:"#aabfff", A:"#cad7ff",
+  F:"#f8f7ff", G:"#fff4ea", K:"#ffd2a1", M:"#ffcc6f",
+};
+
+const SLIDERS = [
+  { key:"temperature", label:"Temperatura Efetiva", min:2000, max:50000, value:5778, unit:"K", step:500 },
+  { key:"luminosity",  label:"Luminosidade",        min:0.001, max:1000000, value:1, unit:"L☉", step:1 },
+  { key:"mass",        label:"Massa",               min:0.08, max:150, value:1, unit:"M☉", step:0.1 },
+  { key:"age",         label:"Idade",               min:0.001, max:13.7, value:4.6, unit:"Ga", step:0.1 },
+  { key:"radius",      label:"Raio",                min:0.01, max:1700, value:1, unit:"R☉", step:0.1 },
+];
+
+let state = { spectralClass: "G" };
+
+
+// ═══════════════════════════════════════════════════
+//  SPECTRAL CLASS BUTTONS
+// ═══════════════════════════════════════════════════
+
+const spectralGrid = document.getElementById("spectralGrid");
+STAR_TYPES.forEach(t => {
+  const btn = document.createElement("button");
+  btn.className = "spec-btn" + (t === "G" ? " active" : "");
+  btn.textContent = t;
+  btn.style.setProperty("--active-color", STAR_COLORS[t]);
+  btn.onclick = () => {
+    spectralGrid.querySelectorAll(".spec-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.spectralClass = t;
+    document.getElementById("specHint").textContent = STAR_LABELS[t];
+    updatePlaceholderOrb();
+  };
+  spectralGrid.appendChild(btn);
+});
+
+
+// ═══════════════════════════════════════════════════
+//  SLIDERS
+// ═══════════════════════════════════════════════════
+
+const sliderContainer = document.getElementById("sliderContainer");
+SLIDERS.forEach(s => {
+  const group = document.createElement("div");
+  group.className = "slider-group";
+
+  const header = document.createElement("div");
+  header.className = "slider-header";
+
+  const lbl = document.createElement("span");
+  lbl.className = "lbl";
+  lbl.textContent = s.label.toUpperCase();
+
+  const val = document.createElement("span");
+  val.className = "val";
+  val.id = `val_${s.key}`;
+  val.textContent = formatVal(s.value) + " " + s.unit;
+
+  header.append(lbl, val);
+
+  const range = document.createElement("input");
+  range.type = "range";
+  range.className = "cosmic";
+  range.min = s.min; range.max = s.max;
+  range.step = s.step; range.value = s.value;
+  range.id = `slider_${s.key}`;
+  updateSliderBg(range);
+
+  range.oninput = () => {
+    val.textContent = formatVal(parseFloat(range.value)) + " " + s.unit;
+    updateSliderBg(range);
+  };
+
+  group.append(header, range);
+  sliderContainer.appendChild(group);
+});
+
+function formatVal(v) {
+  if (v < 0.1) return v.toFixed(3);
+  if (v < 10) return v.toFixed(1);
+  return v.toLocaleString("pt-BR");
+}
+
+function updateSliderBg(el) {
+  const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+  el.style.background = `linear-gradient(to right, rgba(251,191,36,0.7) ${pct}%, rgba(255,255,255,0.15) ${pct}%)`;
+}
+
+
+// ═══════════════════════════════════════════════════
+//  PLACEHOLDER ORB
+// ═══════════════════════════════════════════════════
+
+function updatePlaceholderOrb() {
+  const c = STAR_COLORS[state.spectralClass];
+  const orb = document.getElementById("placeholderOrb");
+  if (orb) {
+    orb.style.background = `radial-gradient(circle at 35% 35%, white, ${c}, transparent)`;
+    orb.style.boxShadow = `0 0 30px ${c}55`;
+  }
+}
+updatePlaceholderOrb();
+
+
+// ═══════════════════════════════════════════════════
+//  ANIMATED STARFIELD
+// ═══════════════════════════════════════════════════
+
+(function initStarfield() {
+  const canvas = document.getElementById("starfield");
+  const ctx = canvas.getContext("2d");
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    stars = Array.from({ length: 180 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.3,
+      speed: Math.random() * 0.3 + 0.05,
+      twinkle: Math.random() * Math.PI * 2,
+      twinkleSpeed: Math.random() * 0.04 + 0.01,
+    }));
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const color = STAR_COLORS[state.spectralClass] || "#fff";
+    stars.forEach(s => {
+      s.twinkle += s.twinkleSpeed;
+      const alpha = 0.4 + 0.5 * Math.abs(Math.sin(s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      if (s.r > 1) {
+        ctx.fillStyle = color + Math.floor(alpha * 255).toString(16).padStart(2, "0");
+      } else {
+        ctx.fillStyle = `rgba(255,255,255,${alpha * 0.7})`;
+      }
+      ctx.fill();
+      s.y -= s.speed;
+      if (s.y < 0) { s.y = H; s.x = Math.random() * W; }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+
+// ═══════════════════════════════════════════════════
+//  NEURAL NETWORK LOADER ANIMATION
+// ═══════════════════════════════════════════════════
+
+let neuralAnim = null;
+
+function startNeuralLoader() {
+  const canvas = document.getElementById("neuralCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = 320, H = 180;
+  const layerSizes = [1, 4, 6, 4, 1];
+  const nodes = [];
+
+  layerSizes.forEach((size, li) => {
+    for (let ni = 0; ni < size; ni++) {
+      nodes.push({
+        x: 40 + li * 60,
+        y: H / 2 + (ni - (size - 1) / 2) * 36,
+        li, ni,
+        pulse: Math.random() * Math.PI * 2,
+      });
+    }
+  });
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t += 0.04;
+
+    const byLayer = layerSizes.map((_, li) => nodes.filter(n => n.li === li));
+    for (let li = 0; li < layerSizes.length - 1; li++) {
+      byLayer[li].forEach(a => {
+        byLayer[li + 1].forEach(b => {
+          const prog = (Math.sin(t - li * 0.5) + 1) / 2;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(251,191,36,${0.1 + prog * 0.4})`;
+          ctx.lineWidth = 0.8; ctx.stroke();
+        });
+      });
+    }
+
+    nodes.forEach(n => {
+      n.pulse += 0.06;
+      const glow = (Math.sin(n.pulse) + 1) / 2;
+      const r = 5 + glow * 3;
+      const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 2);
+      grad.addColorStop(0, `rgba(251,191,36,${0.6 + glow * 0.4})`);
+      grad.addColorStop(1, "rgba(251,191,36,0)");
+      ctx.beginPath(); ctx.arc(n.x, n.y, r * 2, 0, Math.PI * 2);
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.beginPath(); ctx.arc(n.x, n.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(253,224,132,${0.8 + glow * 0.2})`; ctx.fill();
+    });
+
+    neuralAnim = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function stopNeuralLoader() {
+  if (neuralAnim) { cancelAnimationFrame(neuralAnim); neuralAnim = null; }
+}
+
+
+// ═══════════════════════════════════════════════════
+//  UI STATE MANAGEMENT
+// ═══════════════════════════════════════════════════
+
+function showState(s) {
+  document.getElementById("placeholder").style.display  = s === "idle"    ? "flex" : "none";
+  document.getElementById("loader").classList.toggle("visible",            s === "loading");
+  document.getElementById("resultWrap").classList.toggle("visible",        s === "result");
+  document.getElementById("errorMsg").classList.toggle("visible",          s === "error");
+
+  if (s === "loading") startNeuralLoader(); else stopNeuralLoader();
+
+  if (s === "result") {
+    requestAnimationFrame(() => {
+      document.getElementById("resultWrap").classList.add("show");
+    });
+  } else {
+    document.getElementById("resultWrap").classList.remove("show");
+  }
+}
+
+
+// ═══════════════════════════════════════════════════
+//  API CALL
+// ═══════════════════════════════════════════════════
+
+async function analyzestar() {
+  const btn = document.getElementById("analyzeBtn");
+  btn.disabled = true;
+  btn.textContent = "⟳ Analisando…";
+  showState("loading");
+
+  const name     = document.getElementById("starName").value || "Estrela Desconhecida";
+  const specCls  = state.spectralClass;
+  const temp     = document.getElementById("slider_temperature").value;
+  const lum      = document.getElementById("slider_luminosity").value;
+  const mass     = document.getElementById("slider_mass").value;
+  const age      = document.getElementById("slider_age").value;
+  const radius   = document.getElementById("slider_radius").value;
+
+  const prompt = `Você é StarSoul, uma rede neural mística que descobre a identidade cósmica das estrelas.
+
+Analise esta estrela e revele sua identidade cósmica única:
+
+Nome: ${name}
+Classe Espectral: ${specCls} — ${STAR_LABELS[specCls]}
+Temperatura: ${Number(temp).toLocaleString()} K
+Luminosidade: ${lum} L☉
+Massa: ${mass} M☉
+Idade: ${age} bilhões de anos
+Raio: ${radius} R☉
+
+Responda em português com uma análise poética e científica. Estruture assim:
+
+🌟 ARQUÉTIPO CÓSMICO
+[nome do arquétipo em 2-4 palavras + descrição de 2 frases]
+
+⚡ ESSÊNCIA ESTELAR
+[3-4 frases sobre a personalidade e energia desta estrela]
+
+🌌 DESTINO GALÁCTICO
+[como esta estrela influencia seu entorno e qual seu papel no cosmos, 3 frases]
+
+💫 MENSAGEM DO UNIVERSO
+[uma frase filosófica e poética única sobre esta estrela]
+
+Seja criativo, científico e poético. Evite ser genérico.`;
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    const data = await resp.json();
+    const text = (data.content || []).map(b => b.text || "").join("") || "Identidade não detectada.";
+
+    // Populate result
+    const color = STAR_COLORS[specCls];
+    document.getElementById("resultOrb").style.background =
+      `radial-gradient(circle at 35% 35%, white, ${color}, ${color}44)`;
+    document.getElementById("resultOrb").style.boxShadow =
+      `0 0 40px ${color}88, 0 0 80px ${color}44`;
+    document.getElementById("resultName").textContent = name;
+    document.getElementById("resultClass").style.color = color;
+    document.getElementById("resultClass").textContent = STAR_LABELS[specCls];
+    document.getElementById("resultBody").textContent = text;
+
+    showState("result");
+  } catch (e) {
+    document.getElementById("errorMsg").textContent =
+      "Falha na conexão com a rede neural. Tente novamente.";
+    showState("error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✦ Revelar Identidade";
+  }
+}
+</script>
+</body>
+</html>
