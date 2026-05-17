@@ -74,8 +74,8 @@ body {
 }
 .placeholder-orb {
   width: 64px; height: 64px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, white, #fbbf24, transparent);
-  box-shadow: 0 0 30px rgba(251,191,36,0.3);
+  background: radial-gradient(circle at 35% 35%, #ffffff, #fde68a, #fbbf24, transparent);
+  box-shadow: 0 0 60px rgba(251,191,36,0.8);
   animation: starPulse 3s ease-in-out infinite;
 }
 .placeholder p { color: var(--text-dim); font-family: var(--sans); font-size: 13px; text-align: center; line-height: 1.7; }
@@ -180,11 +180,11 @@ body {
     ctx.clearRect(0,0,W,H);
     stars.forEach(s => {
       s.tw += s.ts;
-      const a = 0.4 + 0.5*Math.abs(Math.sin(s.tw));
+      const a = 0.7 + 0.8*Math.abs(Math.sin(s.tw));
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
       ctx.fillStyle = s.r > 1
-        ? `rgba(251,191,36,${a})`
-        : `rgba(255,255,255,${a*0.7})`;
+        ? `rgba(255,255,255,${a})`
+        :  `rgba(251,191,36,${a})` ;
       ctx.fill(); s.y -= s.speed;
       if (s.y < 0) { s.y = H; s.x = Math.random()*W; }
     });
