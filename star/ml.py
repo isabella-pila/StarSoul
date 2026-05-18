@@ -218,7 +218,9 @@ class MLP:
             self.W = melhor_W
             self.b = melhor_b
 
-        print(f"[StarSoul] Modelo treinado — Melhor acurácia validação: {melhor_acc*100:.2f}%")
+        epocas_usadas = ep
+        print(f"[StarSoul] Modelo treinado — {epocas_usadas} épocas — Melhor acurácia validação: {melhor_acc*100:.2f}%")
+        return epocas_usadas
 
     def predizer(self, X):
         _, p = self.forward(X, treino=False)
@@ -263,11 +265,12 @@ CORES_HEX = {
 _modelo = None
 _mu = None
 _std = None
+_epocas_usadas = None
 
 
 def _treinar_modelo():
     """Treina o modelo MLP usando Stars.csv."""
-    global _modelo, _mu, _std
+    global _modelo, _mu, _std, _epocas_usadas
 
     csv_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "Stars.csv")
     X, y = carregar_dados(csv_path)
@@ -281,7 +284,7 @@ def _treinar_modelo():
         l2=1e-4,
         dropout=0.0,
     )
-    _modelo.treinar(
+    _epocas_usadas = _modelo.treinar(
         X_tr, y_tr, X_val, y_val,
         epocas=1000, batch=16, lr_decay=0.999, paciencia=100,
     )
@@ -331,4 +334,5 @@ def classificar_estrela(a_m, luminosidade, raio):
         "cor": CORES_HEX[tipo],
         "confianca": round(float(proba[tipo]) * 100, 2),
         "probabilidades": probs_dict,
+        "epocas": _epocas_usadas,
     }

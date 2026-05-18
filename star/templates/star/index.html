@@ -91,7 +91,8 @@ body {
 .result-wrap.show { opacity: 1; transform: translateY(0); }
 .result-orb { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 16px; animation: starPulse 3s ease-in-out infinite; }
 .result-name { text-align: center; font-family: var(--serif); font-size: 28px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px; }
-.result-conf { text-align: center; font-family: var(--sans); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 20px; }
+.result-conf { text-align: center; font-family: var(--sans); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+.result-epochs { text-align: center; font-family: var(--sans); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; }
 .result-desc {
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
   border-radius: 16px; padding: 20px 24px; line-height: 1.85; color: rgba(255,255,255,0.85);
@@ -154,6 +155,7 @@ body {
         <div class="result-orb" id="resultOrb"></div>
         <div class="result-name" id="resultName"></div>
         <div class="result-conf" id="resultConf"></div>
+        <div class="result-epochs" id="resultEpochs"></div>
         <div class="result-desc" id="resultDesc"></div>
         <div id="probBars"></div>
       </div>
@@ -180,11 +182,21 @@ body {
     ctx.clearRect(0,0,W,H);
     stars.forEach(s => {
       s.tw += s.ts;
-      const a = 0.7 + 0.8*Math.abs(Math.sin(s.tw));
+      const a = 0.5 + 0.8*Math.abs(Math.sin(s.tw));
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
-      ctx.fillStyle = s.r > 1
-        ? `rgba(255,255,255,${a})`
-        :  `rgba(251,191,36,${a})` ;
+
+      const coresEstrelas = [
+    '255,255,255', 
+    '251,191,36', 
+    '0, 238, 255', 
+    '255,182,193'
+];
+
+s.cor = coresEstrelas[Math.floor(Math.random() * coresEstrelas.length)];
+ctx.fillStyle = `rgba(${s.cor}, ${a})`;
+      // Substitua o seu ctx.fillStyle por este bloco:
+
+
       ctx.fill(); s.y -= s.speed;
       if (s.y < 0) { s.y = H; s.x = Math.random()*W; }
     });
@@ -277,6 +289,7 @@ async function classificar() {
     document.getElementById("resultName").style.color = data.cor;
     document.getElementById("resultConf").textContent = `CONFIANÇA: ${data.confianca}%`;
     document.getElementById("resultConf").style.color = data.cor;
+    document.getElementById("resultEpochs").textContent = `ÉPOCAS DE TREINAMENTO: ${data.epocas}`;
     document.getElementById("resultDesc").textContent = data.descricao;
 
     // Prob bars
